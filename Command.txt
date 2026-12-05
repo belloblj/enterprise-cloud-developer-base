@@ -160,3 +160,67 @@ cd lambda/coupons_import_presigned_url && npm install && npx jest && cd ../..
 
 # Run Newman tests (Parts 1-4)
 npx newman run newman_tests/coupons_newman.json --env-var api_id=$(cat api_id.txt)
+
+# ================================================================
+# PART 5 - ASYNCHRONOUS COMMUNICATION (Kinesis + SNS) (LocalStack, not a real AWS account)
+# Run from the project root, after Parts 1-4.
+# ================================================================
+
+# Create the "coupons" Kinesis stream with 5 shards
+bash scripts/t5_create_coupons_stream.sh
+
+# Package and deploy coupons_event_publisher (publishes coupon events to the stream)
+bash scripts/t5_update_coupons_event_publisher_lambda.sh
+
+# Create the "coupons" SNS topic
+bash scripts/t5_create_coupons_topic.sh
+
+# Add the topic policy (email subscriptions only, Lambda may publish) and subscribe an email
+bash scripts/t5_add_policy_to_coupons_topic.sh
+
+# Package and deploy coupons_notification_sender (sends notifications through the topic)
+bash scripts/t5_update_coupons_notification_sender_lambda.sh
+
+# Add POST /coupons/event_publisher and POST /coupons/notification_sender to the API
+bash scripts/t5_provision_async_endpoints.sh
+
+# --- Event bus: publish a coupon event (200, returns shardId and sequenceNumber) ---
+curl -X POST -H "Content-Type: application/json" \
+  -d @samples/t5_sample_stream_input_event.json \
+  http://localhost:4566/restapis/$(cat api_id.txt)/dev/_user_request_/coupons/event_publisher
+
+# Read the event back from the stream (same shape as samples/t5_sample_stream_message.json)
+RESULT=$(curl -s -X POST -H "Content-Type: application/json" \
+  -d @samples/t5_sample_stream_input_event.json \
+  http://localhost:4566/restapis/$(cat api_id.txt)/dev/_user_request_/coupons/event_publisher)
+SHARD=$(echo "$RESULT" | node -pe "JSON.parse(require('fs').readFileSync(0)).shardId")
+SEQ=$(echo "$RESULT" | node -pe "JSON.parse(require('fs').readFileSync(0)).sequenceNumber")
+ITERATOR=$(lstk aws kinesis get-shard-iterator --stream-name coupons --shard-id $SHARD \
+  --shard-iterator-type AT_SEQUENCE_NUMBER --starting-sequence-number $SEQ \
+  --query ShardIterator --output text --endpoint-url http://localhost:4566 --region us-east-1)
+lstk aws kinesis get-records --shard-iterator $ITERATOR --limit 1 --query "Records[0].Data" \
+  --output text --endpoint-url http://localhost:4566 --region us-east-1 | node -pe "Buffer.from(require('fs').readFileSync(0,'utf8').trim(),'base64').toString()"
+
+# Stream details (5 open shards)
+lstk aws kinesis describe-stream-summary --stream-name coupons --endpoint-url http://localhost:4566 --region us-east-1
+
+# --- Notifications: send a "new coupon" notification (200, returns messageId) ---
+curl -X POST -H "Content-Type: application/json" \
+  -d @samples/t5_sample_notification_input_event.json \
+  http://localhost:4566/restapis/$(cat api_id.txt)/dev/_user_request_/coupons/notification_sender
+
+# See the email LocalStack delivered to the subscriber (subject "A new coupon is available")
+curl -s http://localhost:4566/_aws/ses
+
+# Show the topic policy and the email subscription
+lstk aws sns get-topic-attributes --topic-arn arn:aws:sns:us-east-1:000000000000:coupons \
+  --query Attributes.Policy --output text --endpoint-url http://localhost:4566 --region us-east-1
+lstk aws sns list-subscriptions-by-topic --topic-arn arn:aws:sns:us-east-1:000000000000:coupons \
+  --endpoint-url http://localhost:4566 --region us-east-1
+
+# Run unit tests
+cd lambda/coupons_event_publisher && npm install && npx jest && cd ../..
+cd lambda/coupons_notification_sender && npm install && npx jest && cd ../..
+
+# Run Newman tests (Parts 1-5)
+npx newman run newman_tests/coupons_newman.json --env-var api_id=$(cat api_id.txt)

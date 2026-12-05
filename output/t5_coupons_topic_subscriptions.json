@@ -1,0 +1,11 @@
+{
+    "Subscriptions": [
+        {
+            "SubscriptionArn": "arn:aws:sns:us-east-1:000000000000:coupons:9b5a937b-903c-4b7d-ae6e-9ac8479b2871",
+            "Owner": "000000000000",
+            "Protocol": "email",
+            "Endpoint": "customer@example.com",
+            "TopicArn": "arn:aws:sns:us-east-1:000000000000:coupons"
+        }
+    ]
+}

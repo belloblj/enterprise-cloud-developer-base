@@ -1,0 +1,9 @@
+{
+  "to": {
+    "ToAddresses": [
+      "customer@example.com"
+    ]
+  },
+  "from": "admin@localstack.com",
+  "body": "Dear customer,\n\nWe are glad to inform you that a new coupon is available in our system:\nCoupon code: SAVE20\nTitle: Save 20% on Fairmont hotels\nDescription: Save 20% on Fairmont hotels when you book your stay through December 2022\n\nEnjoy,\nIdeal Trip Team"
+}

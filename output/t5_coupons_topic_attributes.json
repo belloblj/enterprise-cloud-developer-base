@@ -1,0 +1,12 @@
+{
+    "Attributes": {
+        "DisplayName": "",
+        "Owner": "000000000000",
+        "Policy": "{\n  \"Version\": \"2012-10-17\",\n  \"Id\": \"coupons_topic_policy\",\n  \"Statement\": [\n    {\n      \"Sid\": \"AllowAccountToManageTopic\",\n      \"Effect\": \"Allow\",\n      \"Principal\": { \"AWS\": \"arn:aws:iam::000000000000:root\" },\n      \"Action\": [\n        \"sns:GetTopicAttributes\",\n        \"sns:SetTopicAttributes\",\n        \"sns:ListSubscriptionsByTopic\",\n        \"sns:Subscribe\",\n        \"sns:Publish\"\n      ],\n      \"Resource\": \"arn:aws:sns:us-east-1:000000000000:coupons\"\n    },\n    {\n      \"Sid\": \"AllowLambdaToPublish\",\n      \"Effect\": \"Allow\",\n      \"Principal\": { \"AWS\": \"arn:aws:iam::000000000000:role/coupons_production_role\" },\n      \"Action\": \"sns:Publish\",\n      \"Resource\": \"arn:aws:sns:us-east-1:000000000000:coupons\"\n    },\n    {\n      \"Sid\": \"DenyNonEmailSubscriptions\",\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": \"sns:Subscribe\",\n      \"Resource\": \"arn:aws:sns:us-east-1:000000000000:coupons\",\n      \"Condition\": {\n        \"StringNotEquals\": { \"sns:Protocol\": \"email\" }\n      }\n    }\n  ]\n}\n",
+        "SubscriptionsConfirmed": "0",
+        "SubscriptionsDeleted": "0",
+        "SubscriptionsPending": "0",
+        "TopicArn": "arn:aws:sns:us-east-1:000000000000:coupons",
+        "EffectiveDeliveryPolicy": "{\"http\": {\"defaultHealthyRetryPolicy\": {\"minDelayTarget\": 20, \"maxDelayTarget\": 20, \"numRetries\": 3, \"numMaxDelayRetries\": 0, \"numNoDelayRetries\": 0, \"numMinDelayRetries\": 0, \"backoffFunction\": \"linear\"}, \"disableSubscriptionOverrides\": false, \"defaultRequestPolicy\": {\"headerContentType\": \"text/plain; charset=UTF-8\"}}}"
+    }
+}

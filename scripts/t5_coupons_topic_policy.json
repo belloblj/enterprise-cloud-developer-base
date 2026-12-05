@@ -1,0 +1,36 @@
+{
+  "Version": "2012-10-17",
+  "Id": "coupons_topic_policy",
+  "Statement": [
+    {
+      "Sid": "AllowAccountToManageTopic",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::000000000000:root" },
+      "Action": [
+        "sns:GetTopicAttributes",
+        "sns:SetTopicAttributes",
+        "sns:ListSubscriptionsByTopic",
+        "sns:Subscribe",
+        "sns:Publish"
+      ],
+      "Resource": "arn:aws:sns:us-east-1:000000000000:coupons"
+    },
+    {
+      "Sid": "AllowLambdaToPublish",
+      "Effect": "Allow",
+      "Principal": { "AWS": "arn:aws:iam::000000000000:role/coupons_production_role" },
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:us-east-1:000000000000:coupons"
+    },
+    {
+      "Sid": "DenyNonEmailSubscriptions",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "sns:Subscribe",
+      "Resource": "arn:aws:sns:us-east-1:000000000000:coupons",
+      "Condition": {
+        "StringNotEquals": { "sns:Protocol": "email" }
+      }
+    }
+  ]
+}

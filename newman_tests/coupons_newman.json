@@ -874,6 +874,189 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "POST Event publisher (sample event)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Published to one of the 5 shards', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.status).to.eql('success');",
+              "  pm.expect(body.shardId).to.match(/^shardId-00000000000[0-4]$/);",
+              "  pm.expect(body.sequenceNumber).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"87dff2de32be4d0f51257b5b5074754241fb9055\",\n  \"event_type\": \"coupon_created\",\n  \"provider_id\": \"FAIRMONT\",\n  \"campaign_id\": \"CHRISTMAS2022\",\n  \"coupon_id\": \"319326de971100158f6fa0daeec978fba1f17e4b\",\n  \"title\": \"Save 20% on Fairmont hotels\",\n  \"description\": \"Save 20% on Fairmont hotels when you book your stay through December 2022\",\n  \"coupon_code\": \"SAVE20\",\n  \"start_date\": \"1669852800\",\n  \"end_date\": \"1672444800\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4566/restapis/{{api_id}}/dev/_user_request_/coupons/event_publisher",
+          "host": [
+            "localhost"
+          ],
+          "port": "4566",
+          "path": [
+            "restapis",
+            "{{api_id}}",
+            "dev",
+            "_user_request_",
+            "coupons",
+            "event_publisher"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Event publisher - missing coupon_id returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"87dff2de32be4d0f51257b5b5074754241fb9055\",\n  \"event_type\": \"coupon_created\",\n  \"provider_id\": \"FAIRMONT\",\n  \"campaign_id\": \"CHRISTMAS2022\",\n  \"title\": \"Save 20% on Fairmont hotels\",\n  \"description\": \"Save 20% on Fairmont hotels when you book your stay through December 2022\",\n  \"coupon_code\": \"SAVE20\",\n  \"start_date\": \"1669852800\",\n  \"end_date\": \"1672444800\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4566/restapis/{{api_id}}/dev/_user_request_/coupons/event_publisher",
+          "host": [
+            "localhost"
+          ],
+          "port": "4566",
+          "path": [
+            "restapis",
+            "{{api_id}}",
+            "dev",
+            "_user_request_",
+            "coupons",
+            "event_publisher"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Notification sender (sample event)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Returns the SNS message id', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.status).to.eql('success');",
+              "  pm.expect(body.messageId).to.be.a('string').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"87dff2de32be4d0f51257b5b5074754241fb9055\",\n  \"event_type\": \"coupon_created\",\n  \"coupon_id\": \"319326de971100158f6fa0daeec978fba1f17e4b\",\n  \"title\": \"Save 20% on Fairmont hotels\",\n  \"description\": \"Save 20% on Fairmont hotels when you book your stay through December 2022\",\n  \"coupon_code\": \"SAVE20\",\n  \"start_date\": \"1669852800\",\n  \"end_date\": \"1672444800\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4566/restapis/{{api_id}}/dev/_user_request_/coupons/notification_sender",
+          "host": [
+            "localhost"
+          ],
+          "port": "4566",
+          "path": [
+            "restapis",
+            "{{api_id}}",
+            "dev",
+            "_user_request_",
+            "coupons",
+            "notification_sender"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Notification sender - missing coupon_code returns 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"event_id\": \"87dff2de32be4d0f51257b5b5074754241fb9055\",\n  \"event_type\": \"coupon_created\",\n  \"coupon_id\": \"319326de971100158f6fa0daeec978fba1f17e4b\",\n  \"title\": \"Save 20% on Fairmont hotels\",\n  \"description\": \"Save 20% on Fairmont hotels when you book your stay through December 2022\",\n  \"start_date\": \"1669852800\",\n  \"end_date\": \"1672444800\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:4566/restapis/{{api_id}}/dev/_user_request_/coupons/notification_sender",
+          "host": [
+            "localhost"
+          ],
+          "port": "4566",
+          "path": [
+            "restapis",
+            "{{api_id}}",
+            "dev",
+            "_user_request_",
+            "coupons",
+            "notification_sender"
+          ]
+        }
+      },
+      "response": []
     }
   ]
 }
